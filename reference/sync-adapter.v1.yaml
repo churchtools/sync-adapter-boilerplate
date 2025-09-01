@@ -1,0 +1,496 @@
+openapi: 3.0.0
+info:
+  title: Sync Adapter
+  version: '1.0'
+  description: API for sync adapter
+  contact:
+    name: ChurchTools Innovations GmbH
+    url: 'https://church.tools'
+servers:
+  - url: 'http://localhost:8090'
+tags:
+  - name: adapter
+  - name: data
+  - name: auxiliary
+security:
+  - XAdapterAuth: []
+paths:
+  /api/adapter/info:
+    get:
+      summary: get adapter info
+      operationId: get-adapter-info
+      description: get general infos about the adapter
+      security: []
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      description:
+                        type: string
+              examples: {}
+  /api/adapter/connection:
+    get:
+      summary: get connection info
+      operationId: get-connection-info
+      description: get connection infos for the adapter
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                ChurchTools:
+                  value:
+                    data:
+                      - header: X_ES_AUTH
+                        type: string
+                        name: sync.adapter.es.api-token.name
+                        description: sync.adapter.es.api-token.description
+                      - header: X_ES_API_URI
+                        type: uri
+                        name: sync.adapter.es.api-uri.name
+                        description: sync.adapter.es.api-uri.description
+  /api/adapter/logo:
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    get:
+      summary: get logo
+      operationId: get-logo
+      description: get logo for the external system. Authorization headers are not mandatory
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+                      genericUrl:
+                        type: string
+              examples: {}
+  /api/adapter/domaintypes:
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    get:
+      summary: get supported domain types
+      operationId: get-domain-types
+      description: get supported domain types
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                bananabrand:
+                  value:
+                    data:
+                      bananabrand:
+                        get: true
+                        create: true
+                        update: true
+                        delete: true
+                        archive: true
+  /api/adapter/mapping/bananabrand:
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    get:
+      summary: get supported fields for mapping of banana brands
+      operationId: get-bananabrand-mapping
+      description: get supported fields for mapping of banana brands
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                bananabrand:
+                  value:
+                    data:
+                      - key: brandName
+                        name: brand.name
+                        fieldTypeCode: text
+                        required: true
+                        length: 100
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+  /api/adapter/matching/bananabrand:
+    get:
+      summary: get fields for matching of banana brands
+      operationId: get-bananabrand-matching
+      description: get fields for matching of banana brands
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                bananabrand:
+                  value:
+                    data:
+                      - key: brandName,countryOfOrigin
+                        fields:
+                          - brandName
+                          - countryOfOrigin
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+  /api/adapter/domainid/bananabrand:
+    get:
+      summary: get identifying domain id key for banana brands
+      operationId: get-bananabrand-domainid
+      description: get identifying domain id key for banana brands
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                person:
+                  value:
+                    data: id
+  /api/adapter/testconnection:
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    get:
+      summary: test connection
+      operationId: test-connection
+      description: test the connection to the external system
+      tags:
+        - adapter
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+              examples:
+                success:
+                  value:
+                    success: true
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+  /api/bananabrand:
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    get:
+      summary: get all banana brands
+      operationId: get-bananabrands
+      description: get all banana brands
+      parameters:
+        - name: ids[]
+          in: query
+          description: Array of banana brand ids
+          schema:
+            type: array
+            items:
+              type: integer
+          style: deepObject
+          explode: true
+        - $ref: '#/components/parameters/GetPage'
+        - $ref: '#/components/parameters/GetResultsPerPage'
+      tags:
+        - data
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BananaBrand'
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+    post:
+      summary: create a banana brand
+      operationId: post-bananabrand
+      description: create a banana brand
+      tags:
+        - data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BananaBrand'
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BananaBrand'
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+  '/api/bananabrand/{id}':
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    put:
+      summary: update a banana brand
+      operationId: patch-bananabrand
+      description: update a banana brand
+      tags:
+        - data
+      parameters:
+        - name: id
+          in: path
+          description: ID of banana brand
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BananaBrand'
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BananaBrand'
+        '400':
+          $ref: '#/components/schemas/NotFound'
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+    delete:
+      summary: delete a banana brand
+      operationId: delete-bananabrand
+      description: delete a banana brand
+      tags:
+        - data
+      parameters:
+        - name: id
+          in: path
+          description: ID of banana brand
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/schemas/NotFound'
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+  /api/bananabrand/filtered:
+    parameters:
+      - $ref: '#/components/parameters/XEsApiUrl'
+      - $ref: '#/components/parameters/XEsAuth'
+    post:
+      summary: get all banana brands with filter
+      operationId: get-bananabrands-filtered
+      description: get all banana brands with filter
+      tags:
+        - data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BananaBrandFilter'
+      responses:
+        '200':
+          description: Successful request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BananaBrand'
+        '401':
+          $ref: '#/components/schemas/Unauthorized'
+        '403':
+          $ref: '#/components/schemas/Forbidden'
+  /api/health:
+    get:
+      summary: get health
+      operationId: get-health
+      description: endpoint used by monitoring tools like icinga
+      security: []
+      tags:
+        - auxiliary
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: success
+components:
+  securitySchemes:
+    XAdapterAuth:
+      type: apiKey
+      in: header
+      name: X_ADAPTER_AUTH
+      description: External Source Login token
+  parameters:
+    XEsApiUrl:
+      in: header
+      name: X_ES_API_URI
+      required: true
+      schema:
+        type: string
+        format: uri
+        default: 'https://example.com'
+      description: External Source Api Url
+    XEsAuth:
+      in: header
+      name: X_ES_AUTH
+      required: true
+      schema:
+        type: string
+        default: 'foobar'
+    GetPage:
+      in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+    GetResultsPerPage:
+      in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+  schemas:
+    Unauthorized:
+      description: Unauthorized
+    NotFound:
+      description: Resource not found
+    Forbidden:
+      description: 'Forbidden to see, create, update, or delete resource'
+    Pagination:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Total number of results.
+          example: 21
+        current:
+          type: integer
+          description: Current page.
+          example: 1
+        limit:
+          type: integer
+          description: Number of results per page.
+          example: 10
+        lastPage:
+          type: integer
+          description: Number of last page.
+          example: 3
+    Meta:
+      type: object
+      properties:
+        createdDate:
+          type: string
+          format: date
+          example: "2019-10-02T08:52:44Z"
+        createdPerson:
+          type: object
+          properties:
+            id:
+              type: string
+              example: -1
+        modifiedDate:
+          type: string
+          format: date
+          example: "2019-10-02T08:52:44Z"
+        modifiedPerson:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 42
+    BananaBrand:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        brandName:
+          type: string
+          example: Chiquita
+        countryOfOrigin:
+          type: string
+          example: Costa Rica
+        tasteId:
+          type: integer
+          example: 1
+        averageLength:
+          type: integer
+          example: 15
+    BananaBrandFilter:
+      type: object
+      properties:
+        filter:
+          type: array
+          items:
+            type: object
