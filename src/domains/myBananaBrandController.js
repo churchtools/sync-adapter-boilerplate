@@ -63,6 +63,7 @@ export default {
 
     getMapping: (req, res) => {
         // For a new adapter: adjust the fields and if needed the dynamic fetching of field options here
+        // Required field attributes: key, name, fieldTypeCode, length, options (if not options are needed, set to empty array)
         let fields = [];
         Promise.resolve()
             .then(() => {
@@ -93,7 +94,7 @@ export default {
                     length: 30,
                     nullable: true,
                     createDefaults: false,
-                    // for a real live adapter, you would fetch the available options from the extern system
+                    // for a real live adapter, we would fetch the available options from the extern system
                     options: [
                         {
                             id: 1,

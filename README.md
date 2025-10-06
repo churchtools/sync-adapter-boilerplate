@@ -23,24 +23,28 @@ To add support for a new sync domain type (not yet supported by ChurchTools), th
 
 ## Field mappings
 For each supported domain type, the adapter provides endpoints (`getMapping`) to get information for the field mappings between ChurchTools and the external system. For each field, the following information is provided:
-- key: an arbitrary key, which identifies the field, e.g. 'length'
-- name: a ChurchTools i18n key for the name of the field, e.g. 'length',
-- nameAddendum: an optional ChurchTools i18n key for an addendum to the name, e.g. 'characters'
-- fieldTypeCode: the type of the field, one of `text`, `number`, `select`, `multiselect`, `date`, `member`, `checkbox`, `domainTypeReference`
-- referenceType: the referenced domain type, if the fieldTypeCode is `domainTypeReference`, e.g. `person`
-- length: the maximum length of the field, if applicable, e.g. `255`
-- createDefaults: if set to true, the user has to configure a default value for the field mapping, if no value is provided in the sync data. This is typically used for fields that are required in the external system, but not in ChurchTools or vice versa. `true` or `false`
-- options: an array of options, if the fieldTypeCode is `select` or `multiselect`, e.g. `[ { id: 'mr', name: 'Mr.' }, { id: 'ms', name: 'Ms.' } ]`
-- memberI18nKey: i18n key for the member, if the fieldTypeCode is `member`, e.g. `role.in.x`
 
-### Flags (optional, default: `false`)
-- required: whether the field is required or not, `true` or `false`
-- nullable: whether the field can be set to null, `true` or `false`
-- nooverwrite: whether the field can not be overwritten if it already has a value, `true` or `false`
-- canBeIncomplete: whether the field can be incomplete, `true` or `false`
-- extendOnly: whether the field can only be extended, but not reduced, e.g. for emails, `true` or `false`
-- matchingOnly: whether the field is only used for matching, but not for syncing, `true` or `false`
-- noMapping: whether the field can not be mapped, `true` or `false`
+### Mandatory field settings
+- `key`: an arbitrary key, which identifies the field, e.g. 'length'
+- `name`: a ChurchTools i18n key for the name of the field, e.g. 'length',
+- `fieldTypeCode`: the type of the field, one of `text`, `number`, `select`, `multiselect`, `date`, `member`, `checkbox`, `domainTypeReference`
+- `length`: the maximum length of the field (each value will be compared as text, so even number have a length), e.g. `255`
+- `options`: an array of options, if the fieldTypeCode is `select` or `multiselect`, e.g. `[ { id: 'mr', name: 'Mr.' }, { id: 'ms', name: 'Ms.' } ]`. The `id` is the value that is stored in ChurchTools or the other system, the `name` is the display name of the option. For non-select fields, this array has to be empty.
+
+### Optional field settings
+- `nameAddendum`: an optional ChurchTools i18n key for an addendum to the name, e.g. 'characters'
+- `memberI18nKey`: i18n key for the member, if the fieldTypeCode is `member`, e.g. `role.in.x`
+- `referenceType`: the referenced domain type, if the fieldTypeCode is `domainTypeReference`, e.g. `person`
+
+### Optional field flags (default: `false`)
+- `required`: whether the field is required or not, `true` or `false`
+- `nullable`: whether the field can be set to null, `true` or `false`
+- `nooverwrite`: whether the field can not be overwritten if it already has a value, `true` or `false`
+- `canBeIncomplete`: whether the field can be incomplete, `true` or `false`
+- `extendOnly`: whether the field can only be extended, but not reduced, e.g. for emails, `true` or `false`
+- `matchingOnly`: whether the field is only used for matching, but not for syncing, `true` or `false`
+- `noMapping`: whether the field can not be mapped, `true` or `false`
+- `createDefaults`: if set to true, the user has to configure a default value for the field mapping, if no value is provided in the sync data. This is typically used for fields that are required in the external system, but not in ChurchTools or vice versa. `true` or `false`
 
 ## API
 The adapter API is roughly divided in two parts: 
